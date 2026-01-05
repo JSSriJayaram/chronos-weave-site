@@ -6,6 +6,7 @@ import ParticleBackground from "@/components/ParticleBackground";
 import HomeTab from "@/components/HomeTab";
 import ResumeTab from "@/components/ResumeTab";
 import ChatTab from "@/components/ChatTab";
+import QuotesTab from "@/components/QuotesTab";
 import Footer from "@/components/Footer";
 
 const Index = () => {
@@ -14,7 +15,7 @@ const Index = () => {
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme");
-    
+
     if (savedTheme) {
       setIsDark(savedTheme === "dark");
     }
@@ -73,6 +74,7 @@ const Index = () => {
           {activeTab === "home" && <HomeTab />}
           {activeTab === "resume" && <ResumeTab />}
           {activeTab === "chat" && <ChatTab />}
+          {activeTab === "quotes" && <QuotesTab />}
         </motion.div>
       </AnimatePresence>
 

@@ -41,13 +41,13 @@ const ParticleBackground = ({ isDark }: ParticleBackgroundProps) => {
     },
     particles: {
       color: {
-        value: isDark ? "#06b6d4" : "#0891b2",
+        value: isDark ? ["#007AFF", "#FF9500"] : "#333333",
       },
       links: {
-        color: isDark ? "#06b6d4" : "#0891b2",
+        color: isDark ? "#007AFF" : "#333333",
         distance: 150,
         enable: true,
-        opacity: isDark ? 0.15 : 0.1,
+        opacity: isDark ? 0.3 : 0.2, // Increased opacity for better visibility
         width: 1,
       },
       move: {

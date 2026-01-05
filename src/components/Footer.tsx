@@ -47,7 +47,7 @@ const Footer = () => {
     >
       <div className="flex items-center gap-4">
         <span className="text-sm text-muted-foreground">
-          Engineered with <span className="text-red-500">❤️</span> by{" "}
+          Engineered by{" "}
           <a
             href="https://codeforces.com/profile/maranacoders"
             target="_blank"
@@ -57,7 +57,7 @@ const Footer = () => {
             @maranacoders
           </a>
         </span>
-        
+
         <div className="flex items-center gap-3">
           {footerLinks.map((link) => (
             <motion.a

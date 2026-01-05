@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { motion } from "framer-motion";
-import profilePlaceholder from "@/assets/profile-placeholder.png";
+import myPhoto from "@/assets/my.jpg";
 
 const ProfilePhoto = () => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
@@ -8,11 +8,11 @@ const ProfilePhoto = () => {
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!containerRef.current) return;
-    
+
     const rect = containerRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left - rect.width / 2) / rect.width;
     const y = (e.clientY - rect.top - rect.height / 2) / rect.height;
-    
+
     setMousePosition({ x: x * 10, y: y * 10 });
   };
 
@@ -40,13 +40,13 @@ const ProfilePhoto = () => {
         style={{ transformStyle: "preserve-3d" }}
       >
         <img
-          src={profilePlaceholder}
+          src={myPhoto}
           alt="Profile"
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent" />
       </motion.div>
-      
+
       {/* Animated rings */}
       <motion.div
         className="absolute inset-0 rounded-full border border-primary/30"

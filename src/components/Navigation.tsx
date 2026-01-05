@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
-import { Home, FileText, MessageCircle } from "lucide-react";
+import { Home, FileText, MessageCircle, Quote } from "lucide-react";
 
-export type TabType = "home" | "resume" | "chat";
+export type TabType = "home" | "resume" | "chat" | "quotes";
 
 interface NavigationProps {
   activeTab: TabType;
@@ -12,6 +12,7 @@ const tabs = [
   { id: "home" as TabType, label: "About", icon: Home },
   { id: "resume" as TabType, label: "Resume", icon: FileText },
   { id: "chat" as TabType, label: "Ask About Me", icon: MessageCircle },
+  { id: "quotes" as TabType, label: "Daily Quotes", icon: Quote },
 ];
 
 const Navigation = ({ activeTab, setActiveTab }: NavigationProps) => {
@@ -31,9 +32,8 @@ const Navigation = ({ activeTab, setActiveTab }: NavigationProps) => {
             <motion.button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`relative px-4 py-2.5 rounded-lg flex items-center gap-2 transition-colors duration-300 ${
-                isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-              }`}
+              className={`relative px-4 py-2.5 rounded-lg flex items-center gap-2 transition-colors duration-300 ${isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
             >

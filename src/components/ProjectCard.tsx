@@ -46,7 +46,7 @@ const ProjectCard = ({ project, index }: ProjectCardProps) => {
       transition={{ delay: index * 0.1, duration: 0.5 }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="project-card min-w-[320px] max-w-[380px] flex-shrink-0 snap-center"
+      className="project-card min-w-[350px] md:min-w-[450px] flex-shrink-0 snap-center"
       style={{
         transform: `perspective(1000px) rotateX(${-mousePosition.y}deg) rotateY(${mousePosition.x}deg)`,
         transition: "transform 0.1s ease-out",
