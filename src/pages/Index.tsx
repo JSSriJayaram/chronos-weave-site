@@ -6,7 +6,7 @@ import ParticleBackground from "@/components/ParticleBackground";
 import HomeTab from "@/components/HomeTab";
 import ResumeTab from "@/components/ResumeTab";
 import ChatTab from "@/components/ChatTab";
-import DownloadTab from "@/components/DownloadTab";
+import Footer from "@/components/Footer";
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState<TabType>("home");
@@ -73,12 +73,11 @@ const Index = () => {
           {activeTab === "home" && <HomeTab />}
           {activeTab === "resume" && <ResumeTab />}
           {activeTab === "chat" && <ChatTab />}
-          {activeTab === "download" && <DownloadTab />}
         </motion.div>
       </AnimatePresence>
 
-      {/* Footer Gradient Line */}
-      <div className="fixed bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+      {/* Footer */}
+      <Footer />
     </div>
   );
 };

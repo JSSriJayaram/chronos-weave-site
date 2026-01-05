@@ -61,7 +61,7 @@ const ProjectsSection = () => {
         My Projects
       </motion.h3>
       
-      <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory custom-scrollbar -mx-4 px-4">
+      <div className="flex flex-col gap-6 pb-4">
         {projects.map((project, index) => (
           <ProjectCard key={project.title} project={project} index={index} />
         ))}
