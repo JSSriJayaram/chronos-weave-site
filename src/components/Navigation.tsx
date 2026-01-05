@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
-import { Home, FileText, MessageCircle, Download } from "lucide-react";
+import { Home, FileText, MessageCircle } from "lucide-react";
 
-export type TabType = "home" | "resume" | "chat" | "download";
+export type TabType = "home" | "resume" | "chat";
 
 interface NavigationProps {
   activeTab: TabType;
@@ -11,8 +11,7 @@ interface NavigationProps {
 const tabs = [
   { id: "home" as TabType, label: "About", icon: Home },
   { id: "resume" as TabType, label: "Resume", icon: FileText },
-  { id: "chat" as TabType, label: "Ask Me", icon: MessageCircle },
-  { id: "download" as TabType, label: "Download", icon: Download },
+  { id: "chat" as TabType, label: "Ask About Me", icon: MessageCircle },
 ];
 
 const Navigation = ({ activeTab, setActiveTab }: NavigationProps) => {
