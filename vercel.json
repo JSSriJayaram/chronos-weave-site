@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/proxy/github", "destination": "https://github.com/users/JSSriJayaram/contributions" },
+    { "source": "/proxy/leetcode", "destination": "https://leetcode.com/graphql" },
+    { "source": "/((?!proxy/).*)", "destination": "/index.html" }
+  ]
+}
