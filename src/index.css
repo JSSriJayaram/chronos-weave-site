@@ -305,95 +305,48 @@ html {
   .role-roll { animation: none; }
 }
 
-/* Maths notes pinned behind the content. */
+/* Live AI and maths visuals behind the content. */
 .math-backdrop {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  opacity: 0.85;
+  opacity: 0.75;
 }
 
 .math-backdrop.is-faint {
-  opacity: 0.34;
-}
-
-.note {
-  position: absolute;
-  width: max-content;
-  max-width: 270px;
-  min-width: 180px;
-  padding: 12px 14px 8px;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-radius: 10px;
-  background:
-    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 100% 14px,
-    rgb(14 17 26 / 0.72);
-  color: rgb(232 234 242 / 0.85);
-  transform: rotate(var(--tilt));
-  animation: note-float 11s ease-in-out infinite;
-}
-
-.note-pin {
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  border-radius: 999px;
-  background: var(--note);
-  box-shadow: 0 0 10px var(--note);
-}
-
-.note-title {
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--note);
-}
-
-.note-formula {
-  margin: 6px 0 4px;
-  font-size: 14px;
-}
-
-.note-art {
-  display: block;
-  width: 150px;
-  margin: 0 auto;
-}
-
-.note-art .trace {
-  stroke-dasharray: 1;
-  animation: trace 7s ease-in-out infinite;
-}
-
-.note-art .twinkle {
-  animation: twinkle 3s ease-in-out infinite;
+  opacity: 0.26;
 }
 
 @media (max-width: 767px) {
   .math-backdrop { opacity: 0.55; }
   .math-backdrop.is-faint { opacity: 0.16; }
-  .note { transform-origin: top left; scale: 0.78; }
 }
 
-@keyframes note-float {
-  0%, 100% { transform: translateY(0) rotate(var(--tilt)); }
-  50% { transform: translateY(-10px) rotate(calc(var(--tilt) * -0.4)); }
+/* Skills diagram: a pulse running along each lit link. */
+.signal {
+  stroke-dasharray: 3 97;
+  animation: signal 1.4s linear infinite;
 }
 
-@keyframes trace {
-  0% { stroke-dashoffset: 1; }
-  35%, 100% { stroke-dashoffset: 0; }
+.ping-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping-ring 1.6s ease-out infinite;
 }
 
-@keyframes twinkle {
-  50% { opacity: 0.25; }
+@keyframes signal {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes ping-ring {
+  from { transform: scale(0.7); opacity: 0.9; }
+  to { transform: scale(1.5); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .note, .note-art .trace, .note-art .twinkle { animation: none; }
-  .note-art .trace { stroke-dasharray: none; }
+  .signal { display: none; }
+  .ping-ring { animation: none; }
 }

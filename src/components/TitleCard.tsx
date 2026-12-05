@@ -24,35 +24,55 @@ interface Particle {
   free: number; // until this time, the particle drifts without being pulled home
   color: string;
   size: number;
+  nx: number; // position across the name, 0 to 1, for the passing light
 }
+
+// Ivory through champagne to bronze: one family, shaded across the name.
+const SHADES = ["#fff9ee", "#fdf0d6", "#f8e2b6", "#f2d49a", "#eac482", "#e0b06c", "#d49d5d"];
+const FACE = '"Instrument Serif", Georgia, serif';
 
 function build(width: number, height: number) {
   const narrow = width < 700;
-  const lines = narrow ? ["SRI", "JAYARAM"] : ["SRI JAYARAM"];
+  // [text, italic] pieces, line by line
+  const lines: [string, boolean][][] = narrow
+    ? [[["Sri", true]], [["Jayaram", false]]]
+    : [[["Sri ", true], ["Jayaram", false]]];
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d")!;
-  const font = (size: number) => `800 ${size}px Geist, Inter, system-ui, sans-serif`;
-  ctx.font = font(100);
-  const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
-  const size = Math.min((width * 0.88 * 100) / widest, height * 0.28);
-  ctx.font = font(size);
-  ctx.textAlign = "center";
+  const font = (size: number, italic: boolean) => `${italic ? "italic " : ""}400 ${size}px ${FACE}`;
+  const widthOf = (line: [string, boolean][], size: number) =>
+    line.reduce((total, [text, italic]) => {
+      ctx.font = font(size, italic);
+      return total + ctx.measureText(text).width;
+    }, 0);
+  const widest = Math.max(...lines.map((l) => widthOf(l, 100)));
+  const size = Math.min((width * (narrow ? 0.82 : 0.74) * 100) / widest, height * 0.34);
+  const centre = height * 0.45;
   ctx.textBaseline = "middle";
-  const centre = height * 0.44;
-  lines.forEach((line, i) =>
-    ctx.fillText(line, width / 2, centre + (i - (lines.length - 1) / 2) * size),
-  );
+  ctx.fillStyle = "#fff";
+  lines.forEach((line, i) => {
+    let x = (width - widthOf(line, size)) / 2;
+    const y = centre + (i - (lines.length - 1) / 2) * size * 0.88;
+    line.forEach(([text, italic]) => {
+      ctx.font = font(size, italic);
+      ctx.fillText(text, x, y);
+      x += ctx.measureText(text).width;
+    });
+  });
+
   const data = ctx.getImageData(0, 0, width, height).data;
-  const gap = narrow ? 3 : 5;
+  const left = (width - widest * (size / 100)) / 2;
+  const span = widest * (size / 100);
+  const gap = narrow ? 2 : 3;
   const particles: Particle[] = [];
   const spread = Math.max(width, height) * 0.7;
   for (let y = 0; y < height; y += gap) {
     for (let x = 0; x < width; x += gap) {
       if (data[(y * width + x) * 4 + 3] < 128) continue;
-      const color =
-        Math.random() < 0.08 ? "#ffffff" : x < width * 0.37 ? "#2ee6ff" : x < width * 0.65 ? "#a574ff" : "#ff9d5c";
+      const nx = clamp01((x - left) / span);
+      const shade = Math.min(SHADES.length - 1, Math.floor((nx * 0.75 + Math.random() * 0.25) * SHADES.length));
       particles.push({
         hx: x,
         hy: y,
@@ -62,15 +82,28 @@ function build(width: number, height: number) {
         vy: 0,
         angle: Math.random() * Math.PI * 2,
         radius: (0.35 + Math.random() * 0.65) * spread,
-        delay: (x / width) * 0.45 + Math.random() * 0.15,
+        delay: nx * 0.45 + Math.random() * 0.15,
         free: 0,
-        color,
-        size: 2 + Math.random() * 1.6,
+        color: SHADES[shade],
+        size: gap - 0.6 + Math.random() * 0.8,
+        nx,
       });
     }
   }
   particles.sort((a, b) => (a.color < b.color ? -1 : 1));
-  return { particles, bottom: centre + (lines.length * size) / 2 };
+
+  // A soft halo of the whole name, drawn once and reused every frame.
+  const glow = document.createElement("canvas");
+  glow.width = width;
+  glow.height = height;
+  const g = glow.getContext("2d")!;
+  g.shadowColor = "rgba(240, 199, 119, 0.9)";
+  g.shadowBlur = 42;
+  g.shadowOffsetX = width;
+  g.drawImage(canvas, -width, 0);
+
+  const bottom = centre + (lines.length * size * 0.88) / 2;
+  return { particles, glow, bottom };
 }
 
 const TitleCard = () => {
@@ -86,6 +119,7 @@ const TitleCard = () => {
     let width = 0;
     let height = 0;
     let particles: Particle[] = [];
+    let glow: HTMLCanvasElement | null = null;
     let time = 0;
     let last: number | null = null;
     let frame = 0;
@@ -101,6 +135,7 @@ const TitleCard = () => {
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       const built = build(width, height);
       particles = built.particles;
+      glow = built.glow;
       setTextTop(built.bottom + 22);
     };
 
@@ -113,6 +148,13 @@ const TitleCard = () => {
       ctx.fillStyle = "rgba(0,0,0,0.45)";
       ctx.fillRect(0, 0, width, height);
       ctx.globalCompositeOperation = "source-over";
+      if (glow) {
+        ctx.globalAlpha = 0.07 * clamp01((time - 1) / 1.2);
+        ctx.drawImage(glow, 0, 0, width, height);
+      }
+      // A band of light crosses the name every few seconds.
+      const band = ((time * 0.28) % 1.9) - 0.3;
+      const lit: Particle[] = [];
 
       let color = "";
       for (const p of particles) {
@@ -149,8 +191,16 @@ const TitleCard = () => {
           color = p.color;
           ctx.fillStyle = color;
         }
+        // the name breathes very slightly
+        const y = p.y + Math.sin(time * 1.6 + p.hx * 0.018) * 1.1;
         ctx.globalAlpha = alpha;
-        ctx.fillRect(p.x, p.y, p.size, p.size);
+        ctx.fillRect(p.x, y, p.size, p.size);
+        if (formed === 1 && Math.abs(p.nx - (p.hy / height) * 0.18 + 0.08 - band) < 0.055) lit.push(p);
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = 0.9;
+      for (const p of lit) {
+        ctx.fillRect(p.x - 0.4, p.y + Math.sin(time * 1.6 + p.hx * 0.018) * 1.1 - 0.4, p.size + 0.8, p.size + 0.8);
       }
       ctx.globalAlpha = 1;
       frame = visible && !still ? requestAnimationFrame(draw) : 0;
@@ -181,8 +231,15 @@ const TitleCard = () => {
       });
     };
 
-    setup();
-    start();
+    // The serif must be loaded before the name can be turned into particles.
+    let alive = true;
+    Promise.all([document.fonts.load(`400 100px ${FACE}`), document.fonts.load(`italic 400 100px ${FACE}`)])
+      .catch(() => undefined)
+      .then(() => {
+        if (!alive) return;
+        setup();
+        start();
+      });
     // Stop drawing once the title card has scrolled away.
     const watcher = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -203,6 +260,7 @@ const TitleCard = () => {
     canvas.addEventListener("click", onClick);
     window.addEventListener("resize", onResize);
     return () => {
+      alive = false;
       cancelAnimationFrame(frame);
       window.clearTimeout(resizing);
       watcher.disconnect();
@@ -221,7 +279,7 @@ const TitleCard = () => {
       <MathBackdrop layout="title" />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full cursor-crosshair touch-pan-y" />
       <div
-        className="pointer-events-none absolute inset-x-0 h-8 overflow-hidden text-center font-mono text-sm uppercase tracking-[0.35em] text-foreground/80"
+        className="pointer-events-none absolute inset-x-0 h-8 overflow-hidden text-center font-mono text-sm uppercase tracking-[0.5em] text-[#f2d49a]"
         style={{ top: textTop ?? "62%" }}
         aria-hidden="true"
       >

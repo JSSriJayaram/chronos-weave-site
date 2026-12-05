@@ -2,8 +2,9 @@ import { memo } from "react";
 import { motion } from "framer-motion";
 import { ArrowDown, FileText, Github, Linkedin, Mail } from "lucide-react";
 import MathBackdrop from "./MathBackdrop";
+import SkillGraph from "./SkillGraph";
 import photo from "@/assets/my.jpg";
-import { beyondCode, links, profile, skills } from "@/data/portfolio";
+import { beyondCode, links, profile } from "@/data/portfolio";
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
@@ -63,18 +64,8 @@ const About = () => (
       </div>
     </div>
 
-    <motion.dl {...rise(0.1)} className="mt-14 grid gap-x-10 gap-y-5 border-t border-white/10 pt-8 text-sm sm:grid-cols-2 lg:grid-cols-3">
-      {skills.map(({ group, items }) => (
-        <div key={group}>
-          <dt className="text-xs text-muted-foreground">{group}</dt>
-          <dd className="mt-1 leading-relaxed">{items.join(" · ")}</dd>
-        </div>
-      ))}
-      <div>
-        <dt className="text-xs text-muted-foreground">Beyond code</dt>
-        <dd className="mt-1 leading-relaxed">{beyondCode.join(" · ")}</dd>
-      </div>
-    </motion.dl>
+    <SkillGraph />
+    <p className="mt-6 text-center text-sm text-muted-foreground">{beyondCode.join(" · ")}</p>
 
     <a href="#projects" className="mx-auto mt-12 flex flex-col items-center gap-2 text-xs text-muted-foreground hover:text-foreground">
       my projects
