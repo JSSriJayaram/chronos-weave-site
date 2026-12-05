@@ -9,7 +9,7 @@ export const profile = {
     "I'm a Computer Science undergraduate at Amrita Vishwa Vidyapeetham, Coimbatore (2023 to 2027), with a minor in IoT and a CGPA of 8.13.",
     "My focus is machine learning, computer vision and OCR. My embedded background (STM32, ESP32, MQTT) means I can take a model all the way to the device that has to act on it.",
   ],
-  resumeUrl: "https://drive.google.com/file/d/18peXEsBaQ-Tmws0gpLKlfK5wfb1kjaiT/view?usp=sharing",
+  resumeUrl: "https://drive.google.com/file/d/165WMMsuCVC8YT7mAnGC5zn6xqiNlO1tN/view?usp=sharing",
   email: "padmaganeshjayaram@gmail.com",
   collegeEmail: "cb.sc.u4cse23255@cb.students.amrita.edu",
 };
