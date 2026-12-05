@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { animate, motion, useInView } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import MathBackdrop from "./MathBackdrop";
 import type { Activity as Data, Days } from "@/data/activity";
 import { links, skills } from "@/data/portfolio";
 
@@ -243,6 +244,7 @@ const Activity = ({ data }: { data: Data }) => {
 
   return (
     <section id="activity" className="relative overflow-hidden pb-16">
+      <MathBackdrop layout="activity" />
       <div className="marquee border-y border-white/10 py-5" aria-hidden="true">
         <div className="marquee-track">
           {[...words, ...words].map((word, i) => (
@@ -253,7 +255,7 @@ const Activity = ({ data }: { data: Data }) => {
         </div>
       </div>
 
-      <div className="mx-auto max-w-6xl px-5 pt-20 sm:px-10">
+      <div className="relative mx-auto max-w-6xl px-5 pt-20 sm:px-10">
         <h2 className="serif text-5xl leading-none sm:text-7xl">Coding activity</h2>
         <div className="mt-12 space-y-6">
           <Card

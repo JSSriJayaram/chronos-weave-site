@@ -18,12 +18,12 @@ import {
   Pause,
   Play,
 } from "lucide-react";
-import AboutSheet from "@/components/AboutSheet";
+import About from "@/components/About";
 import Activity, { CountUp } from "@/components/Activity";
 import DeblurStory from "@/components/DeblurStory";
 import Inspector, { type Probe } from "@/components/Inspector";
-import Intro from "@/components/Intro";
 import ProjectStory from "@/components/ProjectStory";
+import TitleCard from "@/components/TitleCard";
 import Warp from "@/components/Warp";
 import { useActivity } from "@/data/activity";
 import { architectures } from "@/data/architectures";
@@ -60,12 +60,10 @@ const rise = {
 
 const Index = () => {
   const [focus, setFocus] = useState<number | null>(null);
-  // The opening animation plays first, unless the visitor prefers less motion.
-  const [revealed, setRevealed] = useState(reducedMotion);
-  const [introDone, setIntroDone] = useState(revealed);
+  // Becomes true the first time the projects section is scrolled into view.
+  const [revealed, setRevealed] = useState(false);
   const [spiral, setSpiral] = useState(false);
   const [current, setCurrent] = useState(0); // project at the front of the spiral
-  const [about, setAbout] = useState(false);
   const [hover, setHover] = useState<Probe | null>(null);
   const [pinned, setPinned] = useState<Probe | null>(null);
   const [tour, setTour] = useState(0);
@@ -117,7 +115,8 @@ const Index = () => {
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       const atEnd =
         (delta < 0 && scroll.current <= 0) || (delta > 0 && scroll.current >= COUNT - 1);
-      if (!overModels || atEnd || window.scrollY > 4 || e.ctrlKey) return;
+      const aligned = Math.abs(element.getBoundingClientRect().top) < 40;
+      if (!overModels || atEnd || !aligned || e.ctrlKey) return;
       e.preventDefault();
       browse(scroll.current + delta / WHEEL_PER_PROJECT);
       window.clearTimeout(settle);
@@ -157,13 +156,17 @@ const Index = () => {
     };
   }, [focus, spiral, browse]);
 
-  // Only used to dress the header and to pause the 3D view when it is off screen.
+  // Watches where the projects section is: dresses the header, pauses the 3D
+  // view when it is off screen and starts its animation on first sight.
   useEffect(() => {
     const onScroll = () => {
       const box = stage.current?.getBoundingClientRect();
       if (!box) return;
-      const stageVisible = box.bottom > window.innerHeight * 0.15;
-      const scrolled = window.scrollY > 60;
+      const stageVisible = box.top < window.innerHeight * 0.85 && box.bottom > window.innerHeight * 0.15;
+      const onStage = Math.abs(box.top) < 80;
+      const scrolled = window.scrollY > 60 && !onStage;
+      if (box.top < window.innerHeight * 0.35) setRevealed(true);
+      // Same object when nothing changed, so scrolling does not redraw the page.
       setView((v) =>
         v.stageVisible === stageVisible && v.scrolled === scrolled ? v : { stageVisible, scrolled },
       );
@@ -175,7 +178,7 @@ const Index = () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, []);
+  }, [focus]);
 
   // Opening a project starts at the top; closing leaves the spiral on it.
   useEffect(() => {
@@ -183,20 +186,17 @@ const Index = () => {
     setPinned(null);
     setTour(0);
     setPlaying(false);
-    window.scrollTo({ top: 0, behavior: INSTANT });
     if (focus !== null) {
+      window.scrollTo({ top: 0, behavior: INSTANT });
       lastFocus.current = focus;
       browse(focus);
     } else if (lastFocus.current !== null) {
       lastFocus.current = null;
+      setRevealed(true);
       setSpiral(spiralAllowed);
+      requestAnimationFrame(() => stage.current?.scrollIntoView({ behavior: INSTANT }));
     }
   }, [focus, browse, spiralAllowed]);
-
-  useEffect(() => {
-    setHover(null);
-    setPinned(null);
-  }, [about]);
 
   // The guided walk through a project's steps.
   useEffect(() => {
@@ -207,14 +207,12 @@ const Index = () => {
 
   const nextProject = () => setFocus((f) => (f === null ? 0 : (f + 1) % COUNT));
 
-  const open = useCallback((i: number) => {
-    setAbout(false);
-    setFocus(i);
-  }, []);
+  const open = useCallback((i: number) => setFocus(i), []);
   const unpin = useCallback(() => setPinned(null), []);
 
   // Opening a project adds a history entry, so the browser's Back button returns home.
   useEffect(() => {
+    window.history.scrollRestoration = "manual";
     if (window.history.state?.project) {
       window.history.replaceState({ ...window.history.state, project: false }, "");
     }
@@ -237,12 +235,12 @@ const Index = () => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (pinned) setPinned(null);
-        else if (about) setAbout(false);
         else goHome();
       }
-      if (about || !introDone) return;
       if (!count) {
-        // In the overview, left and right browse the projects.
+        // With the projects on screen, left and right browse them.
+        const box = stage.current?.getBoundingClientRect();
+        if (!box || Math.abs(box.top) > window.innerHeight * 0.5) return;
         if (e.key === "ArrowRight") browse(Math.round(scroll.current) + 1);
         if (e.key === "ArrowLeft") browse(Math.round(scroll.current) - 1);
         return;
@@ -252,9 +250,18 @@ const Index = () => {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [about, pinned, count, goHome, introDone, browse]);
+  }, [pinned, count, goHome, browse]);
 
-  const solidHeader = !view.stageVisible || (focus !== null && view.scrolled);
+  // Header links work from inside a project too.
+  const goTo = (id: string) => {
+    const scroll = () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    if (focus === null) return scroll();
+    lastFocus.current = null;
+    goHome();
+    window.setTimeout(scroll, 120);
+  };
+
+  const solidHeader = view.scrolled;
   const front = projects[current];
 
   return (
@@ -265,23 +272,21 @@ const Index = () => {
         className={`${solidHeader ? "bg-background/95" : ""} pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-5 py-5 transition-colors sm:px-10`}
       >
         <button
-          onClick={() => {
-            if (focus !== null) goHome();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
+          onClick={() => goTo("title")}
           className="pointer-events-auto text-left"
         >
           <span className="serif block text-2xl leading-none">Sri Jayaram</span>
           <span className="mt-1 block text-xs text-muted-foreground">AI / ML Engineer</span>
         </button>
         <nav className="pointer-events-auto flex items-center gap-1 sm:gap-2">
-          {focus === null && (
-            <a href="#activity" className="nav-link">
-              Activity
-            </a>
-          )}
-          <button onClick={() => setAbout(true)} className="nav-link">
+          <button onClick={() => goTo("about")} className="nav-link">
             About
+          </button>
+          <button onClick={() => goTo("projects")} className="nav-link">
+            Projects
+          </button>
+          <button onClick={() => goTo("activity")} className="nav-link hidden sm:block">
+            Activity
           </button>
           <a href={links.github} {...external} className="nav-link hidden sm:block">
             GitHub
@@ -307,7 +312,14 @@ const Index = () => {
         </button>
       )}
 
-      <div ref={stage} className="stage relative h-[100svh] min-h-[600px] overflow-hidden">
+      {focus === null && (
+        <>
+          <TitleCard />
+          <About />
+        </>
+      )}
+
+      <div id="projects" ref={stage} className="stage relative h-[100svh] min-h-[600px] overflow-hidden">
           <div className="absolute inset-0">
             <SafeCanvas>
               <Suspense fallback={null}>
@@ -320,7 +332,7 @@ const Index = () => {
                   onHover={setHover}
                   onPin={setPinned}
                   onMiss={unpin}
-                  active={!about && view.stageVisible && revealed}
+                  active={view.stageVisible && revealed}
                 />
               </Suspense>
             </SafeCanvas>
@@ -334,8 +346,8 @@ const Index = () => {
                 className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-6 sm:px-10"
               >
                 <h1 className="serif text-3xl leading-[1.05] sm:text-5xl">
-                  I'm an AI / ML engineer.
-                  <em className="shimmer block">Step inside my networks.</em>
+                  My projects.
+                  <em className="shimmer block">Step inside the networks.</em>
                 </h1>
               </motion.section>
             ) : project === null ? (
@@ -344,9 +356,7 @@ const Index = () => {
                 {...rise}
                 className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-[#05060a] via-[#05060a]/90 to-transparent px-5 pb-6 pt-10 sm:px-10 md:inset-y-0 md:right-auto md:flex md:w-[40%] md:flex-col md:justify-center md:bg-none md:pb-0"
               >
-                <p className="serif hidden text-2xl text-foreground/70 md:block">
-                  I'm an AI / ML engineer.
-                </p>
+                <p className="serif hidden text-2xl text-foreground/70 md:block">My projects</p>
                 <div className="mt-2 md:mt-8 md:min-h-[300px]">
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -528,7 +538,7 @@ const Index = () => {
           )}
 
           <AnimatePresence>
-            {probe && !about && focus !== null && probe.project === focus && (
+            {probe && focus !== null && probe.project === focus && (
               <Inspector
                 key={`${probe.project}-${probe.layer}`}
                 probe={probe}
@@ -542,10 +552,6 @@ const Index = () => {
       {/* Inside a project, everything below is about that project only. */}
       {focus === 0 ? <DeblurStory /> : focus !== null && <ProjectStory key={focus} index={focus} />}
 
-      {!introDone && (
-        <Intro onReveal={() => setRevealed(true)} onDone={() => setIntroDone(true)} />
-      )}
-
       {focus === null && <Activity data={activity} />}
 
       <footer className="border-t border-white/10 px-5 py-8 text-center text-sm text-muted-foreground">
@@ -554,9 +560,6 @@ const Index = () => {
         </a>
       </footer>
 
-      <AnimatePresence>
-        {about && <AboutSheet onClose={() => setAbout(false)} onOpen={open} />}
-      </AnimatePresence>
     </main>
   );
 };
